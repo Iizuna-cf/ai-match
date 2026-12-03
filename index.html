@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI相棒診断 — あなたに合うAIはどれ？</title>
+<meta name="description" content="AIをまだ使いこなせていない人のための心理テスト。11問で、あなたを助けてくれるAIの種類と、浮く時間の目安がわかります。登録なし。">
+<meta property="og:title" content="AI相棒診断 — あなたに合うAIはどれ？">
+<meta property="og:description" content="11問・1分。AIに詳しくなくてOK。あなたを助けてくれるAIの種類と、浮く時間の目安がわかります。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<style>
+  :root {
+    --bg1: #fff4e8; --bg2: #eef3ff;
+    --ink: #2a2633; --sub: #6b6577; --card: #ffffff;
+    --accent: #ff7a59; --line: #ece7f1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(160deg, var(--bg1), var(--bg2));
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+  main { max-width: 520px; margin: 0 auto; padding: 24px 18px 48px; }
+  .card {
+    background: var(--card); border-radius: 22px; padding: 28px 22px;
+    box-shadow: 0 10px 30px rgba(60, 40, 90, .08);
+    animation: pop .35s ease;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+  .hidden { display: none !important; }
+  h1 { font-size: 28px; line-height: 1.35; margin: 8px 0 12px; text-align: center; }
+  h1 small { display: block; font-size: 14px; color: var(--sub); font-weight: normal; margin-top: 6px; }
+  .hero-emoji { font-size: 56px; text-align: center; letter-spacing: 6px; }
+  .lead { color: var(--sub); text-align: center; margin: 0 0 22px; }
+  .btn {
+    display: block; width: 100%; border: 0; cursor: pointer;
+    background: var(--accent); color: #fff; font: inherit; font-weight: bold; font-size: 17px;
+    padding: 15px; border-radius: 999px; box-shadow: 0 6px 0 rgba(0,0,0,.12);
+    transition: transform .1s, box-shadow .1s;
+    text-decoration: none; text-align: center;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; margin-top: 10px; }
+  .btn.x { background: #111; }
+  .note { font-size: 12px; color: var(--sub); margin-top: 16px; text-align: center; }
+
+  /* 質問 */
+  .progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  .progress > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .qnum { font-size: 13px; color: var(--sub); }
+  .qtext { font-size: 20px; font-weight: bold; margin: 6px 0 18px; line-height: 1.5; }
+  .opt {
+    display: block; width: 100%; text-align: left; font: inherit; font-size: 16px;
+    background: #faf8fc; border: 2px solid var(--line); border-radius: 14px;
+    padding: 13px 16px; margin-bottom: 10px; cursor: pointer; color: var(--ink);
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .opt:hover { border-color: var(--accent); background: #fff6f2; }
+  .opt:active { transform: scale(.98); }
+  .back { background: none; border: 0; color: var(--sub); font: inherit; font-size: 14px; cursor: pointer; padding: 6px 0; }
+
+  /* 結果 */
+  .r-head { text-align: center; padding: 6px 0 4px; }
+  .r-label { font-size: 13px; color: var(--sub); }
+  .r-emoji { font-size: 72px; line-height: 1.2; }
+  .r-name { font-size: 26px; font-weight: bold; margin: 2px 0; }
+  .r-catch {
+    display: inline-block; font-weight: bold; padding: 4px 14px; border-radius: 99px;
+    color: #fff; font-size: 14px; margin-top: 4px;
+  }
+  .r-sec { margin-top: 22px; }
+  .r-sec h3 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+  .r-sec p { margin: 0; }
+  .ai-box { border-radius: 16px; padding: 14px 16px; }
+  .ai-box .kind { font-weight: bold; font-size: 18px; }
+  .ai-box .ex { font-size: 14px; color: var(--sub); margin-top: 2px; }
+  .prompt {
+    background: #2a2633; color: #fdfcff; border-radius: 12px; padding: 34px 14px 12px;
+    font-size: 14px; position: relative;
+  }
+  .copy { position: absolute; right: 8px; top: 8px; font-size: 12px; background: rgba(255,255,255,.15);
+    color: #fff; border: 0; border-radius: 8px; padding: 3px 8px; cursor: pointer; font-family: inherit; }
+  .bars .row { display: grid; grid-template-columns: 9em 1fr 3em; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+  .bars .track { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bars .fill { height: 100%; border-radius: 99px; width: 0; transition: width .8s ease; }
+  .bars .pct { text-align: right; color: var(--sub); }
+  .r-rare { text-align: center; font-size: 13px; color: var(--sub); margin-top: 8px; letter-spacing: 1px; }
+  .aru { margin: 0; padding-left: 1.3em; }
+  .aru li { margin-bottom: 4px; }
+  .why { margin: 10px 0 0 !important; font-size: 14px; }
+  .points { list-style: none; padding: 0; margin: 0 0 22px; }
+  .points li { background: #faf8fc; border-radius: 14px; padding: 10px 14px 10px 40px; margin-bottom: 8px; position: relative; font-size: 14px; line-height: 1.5; }
+  .points li::before { content: "✓"; position: absolute; left: 14px; top: 10px; color: var(--accent); font-weight: bold; }
+  .points span { display: block; color: var(--sub); font-size: 12px; margin-top: 2px; }
+  .time { background: #2a2633; color: #fff; border-radius: 16px; padding: 16px; text-align: center; }
+  .time .big { font-size: 30px; font-weight: bold; line-height: 1.3; }
+  .time .sm { font-size: 13px; opacity: .85; }
+  .time-note { font-size: 12px; color: var(--sub); margin-top: 8px !important; }
+  .pair { display: flex; gap: 10px; }
+  .pair div { flex: 1; background: #faf8fc; border-radius: 12px; padding: 10px; font-size: 13px; text-align: center; }
+  .pair b { display: block; font-size: 15px; }
+  .actions { margin-top: 26px; }
+  .all-types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .all-types div { background: #faf8fc; border-radius: 12px; padding: 8px; font-size: 13px; text-align: center; border: 2px solid transparent; }
+  .all-types div.me { font-weight: bold; }
+  footer { text-align: center; font-size: 11px; color: var(--sub); margin-top: 20px; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- スタート画面 -->
+  <section id="start" class="card">
+    <div class="hero-emoji">🤖💬🎨</div>
+    <h1>AI相棒診断<small>あなたにぴったりの「相棒AI」はどれ？</small></h1>
+    <p class="lead">AI、気になるけど<br>何から使えばいいかわからない…。<br>そんなあなたのための心理テストです。</p>
+    <ul class="points">
+      <li><b>AI に詳しくなくてOK</b><span>質問はあなたの性格や毎日のことだけ</span></li>
+      <li><b>「どの会社の AI が一番か」ではなく<br>「どんな AI があなたを助けるか」</b><span>チャット・調べもの・画像・音声など8種類から</span></li>
+      <li><b>浮く時間の目安もわかる</b><span>相棒AIで1年に何時間取り戻せるか</span></li>
+      <li><b>登録なし・売り込みなし</b><span>回答はあなたの端末の外に送りません</span></li>
+    </ul>
+    <button class="btn" id="startBtn">診断をはじめる（11問・約1分）</button>
+    <p class="note">直感で選んでOK。正解はありません。</p>
+  </section>
+
+  <!-- 質問画面 -->
+  <section id="quiz" class="card hidden">
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qnum" id="qnum"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="opts"></div>
+    <button class="back" id="backBtn">← ひとつ戻る</button>
+  </section>
+
+  <!-- 結果画面 -->
+  <section id="result" class="card hidden"></section>
+
+  <footer>
+    ※ 娯楽目的の診断です。紹介しているサービス名は 2026年12月時点の例で、特定のサービスの宣伝ではありません。<br>
+    回答はあなたの端末の中だけで処理され、どこにも送信されません。
+  </footer>
+</main>
+
+<script>
+// ===== タイプ定義 =====
+const TYPES = {
+  talk: {
+    emoji: "🦉", name: "壁打ち哲学者", color: "#7c6cf0", catch: "話しながら答えを見つける人", rare: 2,
+    desc: "頭の中のモヤモヤを、だれかと話すことで形にしていくタイプ。正解をもらうより「一緒に考える時間」に価値を感じます。考えを口に出した瞬間に「あ、そういうことか」とひらめくのが、あなたの強みです。",
+    aru: ["話しているうちに、自分で答えにたどり着く", "「ちょっと聞いてくれる？」から始まる相談が多い", "お風呂やシャワー中にいちばん考えがまとまる"],
+    ai: "なんでも話せる対話型AI", ex: "ChatGPT / Claude / Gemini など",
+    why: "24時間いつでも、何度でも、同じ話を嫌な顔ひとつせず聞いてくれる「考える相手」。あなたの話す力をそのまま思考の速さに変えてくれます。",
+    tip: "結論を求めず「質問して」と頼むのがコツ。AI に聞き役をやってもらうと、自分の本音が見えてきます。",
+    care: "AI はあなたの意見に寄りそいがち。たまに「反対の立場から意見して」と頼むと、考えがもっと深まります。",
+    prompt: "いま悩んでいることを話すので、答えは出さずに、私の考えが整理できるような質問を1つずつしてください。",
+    good: "study", rival: "code"
+  },
+  search: {
+    emoji: "🔍", name: "調べもの探偵", color: "#1f9bd1", catch: "「なんで？」が止まらない人", rare: 2,
+    desc: "気になったら最後、とことん調べないと気がすまないタイプ。うわさ話より「それ、どこ情報？」が気になる慎重派です。調べた知識を人に教えるのも好きで、まわりから頼りにされています。",
+    aru: ["気づいたら検索タブが20個開いている", "映画を観ながら俳優の名前を調べてしまう", "「それ、ソースある？」が口ぐせ"],
+    ai: "検索に強いAI（出典つき）", ex: "Perplexity / Gemini / ChatGPT の検索機能 など",
+    why: "何十ページも読んで回る調べものを、出典つきで数十秒にまとめてくれます。あなたは「どれが正しいか」を見きわめることに集中できます。",
+    tip: "「出典（URL）も示して」と一言添えるのがコツ。気になった出典だけ自分で開いて確かめれば、速さと正確さを両立できます。",
+    care: "AI もまちがえることがあります。大事な判断の前には、出典を自分の目で1つは確かめる習慣をそのまま続けましょう。",
+    prompt: "〇〇について、最新の情報を3つの観点でまとめてください。それぞれ出典のURLも付けてください。",
+    good: "study", rival: "voice"
+  },
+  write: {
+    emoji: "🖋", name: "言葉の職人", color: "#d9824b", catch: "一文字にこだわる人", rare: 2,
+    desc: "言葉選びにこだわり、「ちゃんと伝わるか」を大事にするタイプ。こだわるからこそ、書き出すまでに時間がかかりがち。でも、あなたが書いた文章は読んだ人の心に残ります。",
+    aru: ["LINE の返信を送る前に3回読み直す", "白紙を前にすると手が止まる。でも直すのは得意", "句読点の位置が気になって眠れない夜がある"],
+    ai: "文章・長文が得意なAI", ex: "Claude / ChatGPT など",
+    why: "白紙からの一歩目と、読み返しての手直し。あなたが時間を取られる2つを、腕のいい編集者のように手伝ってくれます。",
+    tip: "丸ごと書かせるより「たたき台を3案出して」「この下書きを直して」と頼むのがコツ。あなたの言葉の良さを残したまま速く書けます。",
+    care: "AI の文章はきれいでも「あなたらしさ」が消えがち。最後のひと手間は自分の言葉で仕上げましょう。",
+    prompt: "次の文章を、意味と私の口調は変えずに、読みやすく整えてください。直した理由も短く教えてください。",
+    good: "talk", rival: "office"
+  },
+  art: {
+    emoji: "🎨", name: "ひらめき画伯", color: "#e5568f", catch: "頭の中が映像でいっぱいの人", rare: 1,
+    desc: "言葉より先に、絵や色や雰囲気が浮かぶ感覚派。「なんかこう、いい感じに…」を形にしたい気持ちが強いタイプです。あなたのセンスは、まだ形になっていないだけで、頭の中にちゃんとあります。",
+    aru: ["説明するとき、つい身ぶり手ぶりが大きくなる", "カメラロールが写真とスクショでパンパン", "「雰囲気で選んだ」ものがだいたい当たる"],
+    ai: "画像を作るAI", ex: "Midjourney / Adobe Firefly / Canva の AI 機能 / ChatGPT の画像生成 など",
+    why: "絵が描けなくても、頭の中のイメージを数秒で見える形にできます。試作を何十枚も作れるので、ひらめきを試すスピードが段違いです。",
+    tip: "「雰囲気・色・光・構図」を具体的に書くのがコツ。うまくいった指示はメモしておくと、自分だけの型になります。",
+    care: "作った画像を仕事や販売に使うときは、各サービスの利用ルールと著作権の扱いを確認しておきましょう。",
+    prompt: "夕暮れの商店街を歩く猫。水彩画風、あたたかいオレンジの光、少し上から見下ろす構図で。",
+    good: "write", rival: "office"
+  },
+  code: {
+    emoji: "⚙️", name: "自動化の魔術師", color: "#2f9e72", catch: "同じ作業を2回やりたくない人", rare: 1,
+    desc: "面倒なことは仕組みで片づけたいタイプ。「これ、自動にできない？」が口ぐせです。1時間かけて10分の作業を自動化し、満足そうな顔をしているのはあなたかもしれません。",
+    aru: ["ショートカットキーを覚えるのが好き", "同じことを2回頼まれると、手順書を作りたくなる", "便利ツールを探す時間が、作業時間より長いことがある"],
+    ai: "コードを書く・作業を任せられるAI", ex: "Claude Code / GitHub Copilot / Cursor など",
+    why: "プログラミングを知らなくても「こうしたい」を伝えれば、仕組みを一緒に作ってくれます。あなたの「自動にしたい」が、そのまま実現します。",
+    tip: "プログラミング経験がなくても大丈夫。「毎週やっているこの作業を自動にしたい」と、困りごとから話すのがコツです。",
+    care: "AI が作ったプログラムは、いきなり大事なデータで動かさず、コピーしたデータで試してから使いましょう。",
+    prompt: "毎朝フォルダの中のファイルを日付ごとに整理する作業を自動にしたいです。プログラム初心者でもできる方法を手順で教えて。",
+    good: "office", rival: "talk"
+  },
+  study: {
+    emoji: "📚", name: "知識の収集家", color: "#8a6d3b", catch: "わかってから動きたい人", rare: 3,
+    desc: "しっかり理解してから動きたい、学び好きのタイプ。知りたい気持ちは強いのに、資料やメモはたまる一方で「読む時間が足りない！」となりがちです。じっくり型のあなたこそ、AI で一番伸びる人です。",
+    aru: ["「あとで読む」リストが永遠に減らない", "買った本より積んだ本のほうが多い", "説明書は最初から最後まで読みたい派"],
+    ai: "資料を読み込ませて質問できるAI", ex: "NotebookLM / Claude や ChatGPT のファイル読み込み など",
+    why: "たまった PDF や講義メモを読み込ませるだけで、その資料にもとづいて要点をまとめたり、質問に答えたりしてくれます。いわば、あなた専用の先生です。",
+    tip: "「この資料だけを根拠に答えて」と頼むのがコツ。理解度チェックの問題を作らせると、学んだことがしっかり残ります。",
+    care: "要約だけで「読んだ気」にならないように。大事なところは AI に場所を聞いて、原文も確かめましょう。",
+    prompt: "読み込ませた資料だけを根拠に、重要なポイントを5つにまとめ、理解度チェックの問題を3問作ってください。",
+    good: "search", rival: "art"
+  },
+  office: {
+    emoji: "📋", name: "段取りの達人", color: "#4a6fa5", catch: "仕事をきっちり回す人", rare: 2,
+    desc: "メール・資料・会議…日々の仕事をテキパキ回すしっかり者。新しいアプリを覚えるより、いつもの道具がもっと便利になるのがうれしい現実派です。まわりからは「あの人に頼めば安心」と思われています。",
+    aru: ["予定表がすき間なく埋まっている", "会議のあと、議事録を書くのはだいたい自分", "やることリストに線を引く瞬間が好き"],
+    ai: "いつものソフトに入っているAI", ex: "Microsoft 365 Copilot / Google Workspace の Gemini など",
+    why: "新しく覚えることは最小限。いつものメール・表計算・資料づくりの中で、議事録の要約や下書きを手伝ってくれます。",
+    tip: "議事録の要約、メールの下書き、表のまとめから始めるのがコツ。毎日の「ちょっと面倒」を1つずつ AI に渡していきましょう。",
+    care: "会社の資料を AI に入れる前に、職場のルールで使ってよいサービスかを確認しておきましょう。",
+    prompt: "次の会議メモを、決まったこと・宿題（担当と期限）・次回の議題、の3つに分けてまとめてください。",
+    good: "code", rival: "art"
+  },
+  voice: {
+    emoji: "🎧", name: "おしゃべり冒険家", color: "#e0a325", catch: "手より口が先に動く人", rare: 3,
+    desc: "思いついたらすぐ話したい、行動派のタイプ。画面に文字を打つより、しゃべるほうがずっと楽。じっと座っているより、歩きながらのほうがアイデアが出る人です。",
+    aru: ["LINE より電話のほうが早いと思っている", "ひとりごとが多いと言われる", "散歩中にいいアイデアを思いつく"],
+    ai: "声で会話できるAI", ex: "ChatGPT の音声モード / Gemini Live など",
+    why: "文字を打たずに、話しかけるだけで相談・調べもの・語学の練習ができます。歩きながら、家事をしながら、いつでも相棒になってくれます。",
+    tip: "散歩中や移動中に話しかけるのがコツ。英会話の練習相手や、アイデアの壁打ちにもぴったりです。",
+    care: "電車の中など人の多い場所では、個人的な話を声に出しすぎないように気をつけましょう。",
+    prompt: "（声で）いまから5分、英会話の練習相手になって。私が間違えたら、会話の最後にまとめて教えて。",
+    good: "talk", rival: "search"
+  }
+};
+const ORDER = ["talk", "search", "write", "art", "code", "study", "office", "voice"];
+
+// ===== 質問 =====
+const QUESTIONS = [
+  { q: "休日の朝。まず何をする？", a: [
+    ["気になっていたことを、とことん調べる", { search: 2, study: 1 }],
+    ["頭に浮かんだことをメモや日記に書く", { write: 2, talk: 1 }],
+    ["写真や絵、動画をぼーっと眺める", { art: 2 }],
+    ["今日のやることリストを片づける", { office: 2, code: 1 }] ] },
+  { q: "友だちに相談されたら、あなたは？", a: [
+    ["一緒に話しながら考える", { talk: 2, voice: 1 }],
+    ["役に立ちそうな情報を探してあげる", { search: 2 }],
+    ["言葉を選んで、ていねいに返事を書く", { write: 2 }],
+    ["二度と困らない仕組みを作ってあげる", { code: 2 }] ] },
+  { q: "ぶっちゃけ、いちばん苦手なのは？", a: [
+    ["長い資料を読むこと", { study: 2 }],
+    ["白紙から文章を書くこと", { write: 2 }],
+    ["同じ作業のくり返し", { code: 2, office: 1 }],
+    ["ひとりで黙々と作業すること", { voice: 2, talk: 1 }] ] },
+  { q: "理想の相棒は？", a: [
+    ["なんでも知っている物知り博士", { search: 2 }],
+    ["黙って作業を片づけてくれる職人", { code: 1, office: 1 }],
+    ["センスのいいデザイナー", { art: 2 }],
+    ["夜中でも話を聞いてくれる友だち", { voice: 2, talk: 1 }] ] },
+  { q: "スマホとパソコン、どう使ってる？", a: [
+    ["ほぼスマホ。できれば声で済ませたい", { voice: 2 }],
+    ["スマホで調べものやチャット", { search: 1, talk: 1 }],
+    ["パソコンでメールや資料づくり", { office: 2 }],
+    ["パソコンで何かを作っている", { code: 1, art: 1, write: 1 }] ] },
+  { q: "新しいことを学ぶとき、どうする？", a: [
+    ["本や資料を集めて読み込む", { study: 2 }],
+    ["詳しい人に質問しまくる", { talk: 2 }],
+    ["とりあえず手を動かして作ってみる", { code: 1, art: 1 }],
+    ["動画や図解でざっくりつかむ", { art: 1, voice: 1 }] ] },
+  { q: "仕事や勉強で、いちばん時間を取られるのは？", a: [
+    ["資料・議事録・メールづくり", { office: 2, write: 1 }],
+    ["調べもの", { search: 2 }],
+    ["企画やアイデア出し", { talk: 2, art: 1 }],
+    ["細かい手作業や入力", { code: 2 }] ] },
+  { q: "SNS に投稿するなら？", a: [
+    ["写真やイラスト", { art: 2 }],
+    ["長めの考察やエッセイ", { write: 2 }],
+    ["役に立つ情報のまとめ", { study: 2, search: 1 }],
+    ["見る専門。たまに音声配信を聞く", { voice: 1, office: 1 }] ] },
+  { q: "AI にいちばんやってほしいことは？", a: [
+    ["考えを整理してほしい", { talk: 2 }],
+    ["面倒な作業を丸ごと任せたい", { code: 2 }],
+    ["難しい内容をわかりやすく教えてほしい", { study: 2 }],
+    ["気軽な話し相手になってほしい", { voice: 2 }] ] },
+  { q: "あなたを一言で表すと？", a: [
+    ["好奇心のかたまり", { search: 1, study: 1 }],
+    ["こだわりの職人気質", { write: 1, code: 1 }],
+    ["直感で動く感覚派", { art: 2 }],
+    ["段取り上手のしっかり者", { office: 2 }] ] },
+  { q: "最後に。メール・資料づくり・調べもの・文章など、パソコンやスマホでの「作業」に1週間でどれくらい時間を使う？", a: [
+    ["週1時間もない", { _h: 0.5 }],
+    ["週1〜5時間くらい", { _h: 3 }],
+    ["週5〜15時間くらい", { _h: 10 }],
+    ["週15時間以上", { _h: 20 }] ] }
+];
+
+// ===== 浮く時間の目安 =====
+// 作業時間の2割を AI に手伝ってもらう、と控えめに置いた仮の数字。画面にも明記する
+const AI_SHARE = 0.2;
+function timeSaved(h) {
+  const weekMin = Math.round(h * AI_SHARE * 60);
+  const yearH = Math.round(h * AI_SHARE * 52);
+  const week = weekMin >= 60 ? `約${Math.round(weekMin / 6) / 10}時間` : `約${weekMin}分`;
+  return { week, yearH, movies: Math.max(1, Math.round(yearH / 2)) };
+}
+
+// ===== 状態と画面切り替え =====
+let idx = 0;
+let answers = [];
+const $ = (id) => document.getElementById(id);
+function show(id) {
+  ["start", "quiz", "result"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("startBtn").onclick = () => { idx = 0; answers = []; renderQ(); show("quiz"); };
+$("backBtn").onclick = () => {
+  if (idx === 0) { show("start"); return; }
+  idx--; answers.pop(); renderQ();
+};
+
+function renderQ() {
+  const Q = QUESTIONS[idx];
+  $("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  $("qnum").textContent = `Q${idx + 1} / ${QUESTIONS.length}`;
+  $("qtext").textContent = Q.q;
+  $("opts").innerHTML = "";
+  Q.a.forEach(([label, pts], i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = label;
+    b.onclick = () => choose(pts);
+    $("opts").appendChild(b);
+  });
+  // 質問カードを毎回ふわっと出す
+  const card = $("quiz");
+  card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+}
+
+function choose(pts) {
+  answers.push(pts);
+  idx++;
+  if (idx < QUESTIONS.length) renderQ();
+  else finish();
+}
+
+// ===== 集計 =====
+function score(list) {
+  const s = Object.fromEntries(ORDER.map((k) => [k, 0]));
+  list.forEach((pts) => { for (const k in pts) s[k] += pts[k]; });
+  return s;
+}
+function topType(s, list) {
+  const max = Math.max(...ORDER.map((k) => s[k]));
+  const tied = ORDER.filter((k) => s[k] === max);
+  if (tied.length === 1) return tied[0];
+  // 同点のときは、後半の回答で多く選ばれたタイプを優先
+  for (let i = list.length - 1; i >= 0; i--) {
+    const hit = tied.find((k) => list[i][k]);
+    if (hit) return hit;
+  }
+  return tied[0];
+}
+
+function finish() {
+  const typeAnswers = answers.filter((a) => a._h === undefined);
+  const h = (answers.find((a) => a._h !== undefined) || {})._h;
+  const s = score(typeAnswers);
+  const key = topType(s, typeAnswers);
+  history.replaceState(null, "", "#" + key);
+  renderResult(key, s, h === undefined ? null : timeSaved(h));
+}
+
+function renderResult(key, s, ts) {
+  const t = TYPES[key];
+  const good = TYPES[t.good], rival = TYPES[t.rival];
+  let barsHtml = "";
+  if (s) {
+    const total = ORDER.reduce((a, k) => a + s[k], 0) || 1;
+    const top3 = [...ORDER].sort((a, b) => s[b] - s[a]).slice(0, 3);
+    barsHtml = `<div class="r-sec"><h3>🧪 あなたの成分</h3><div class="bars">` +
+      top3.map((k) => {
+        const p = Math.round(s[k] / total * 100);
+        return `<div class="row"><span>${TYPES[k].emoji} ${TYPES[k].name}</span>
+          <div class="track"><div class="fill" data-w="${p}" style="background:${TYPES[k].color}"></div></div>
+          <span class="pct">${p}%</span></div>`;
+      }).join("") + `</div></div>`;
+  }
+  $("result").innerHTML = `
+    <div class="r-head">
+      <div class="r-label">あなたは…</div>
+      <div class="r-emoji">${t.emoji}</div>
+      <div class="r-name">${t.name}タイプ</div>
+      <span class="r-catch" style="background:${t.color}">${t.catch}</span>
+    </div>
+    <div class="r-rare">レア度 <span style="color:${t.color}">${"★".repeat(t.rare)}${"☆".repeat(3 - t.rare)}</span></div>
+    <div class="r-sec"><p>${t.desc}</p></div>
+    <div class="r-sec"><h3>😆 ${t.name}あるある</h3><ul class="aru">${t.aru.map((x) => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="r-sec">
+      <h3>🤝 あなたの相棒AI</h3>
+      <div class="ai-box" style="background:${t.color}18; border:2px solid ${t.color}55">
+        <div class="kind">${t.ai}</div>
+        <div class="ex">例：${t.ex}</div>
+      </div>
+      <p class="why">${t.why}</p>
+    </div>
+    ${ts ? `<div class="r-sec">
+      <h3>⏳ 相棒AIで浮く時間（目安）</h3>
+      <div class="time">
+        <div class="sm">1年で</div>
+        <div class="big">約${ts.yearH}時間</div>
+        <div class="sm">映画 約${ts.movies}本分 ／ 1週間で${ts.week}</div>
+      </div>
+      <p class="time-note">※ 作業時間の2割を AI に手伝ってもらった場合の計算です。2割は控えめに置いた仮の数字で、実際の効果は人や作業によって変わります。</p>
+    </div>` : ""}
+    <div class="r-sec"><h3>💡 使いこなしのコツ</h3><p>${t.tip}</p></div>
+    <div class="r-sec"><h3>⚠️ ちょっと注意</h3><p>${t.care}</p></div>
+    <div class="r-sec">
+      <h3>✍️ 最初に試してほしい一言</h3>
+      <div class="prompt"><button class="copy" id="copyBtn">コピー</button><span id="promptText">${t.prompt}</span></div>
+    </div>
+    ${barsHtml}
+    <div class="r-sec">
+      <h3>🔗 タイプ相性</h3>
+      <div class="pair">
+        <div>相性ばつぐん<b>${good.emoji} ${good.name}</b></div>
+        <div>刺激をくれる<b>${rival.emoji} ${rival.name}</b></div>
+      </div>
+    </div>
+    <div class="r-sec">
+      <h3>🗂 全8タイプ</h3>
+      <div class="all-types">${ORDER.map((k) => `<div class="${k === key ? "me" : ""}"${k === key ? ` style="border-color:${TYPES[k].color}"` : ""}>${TYPES[k].emoji} ${TYPES[k].name}${k === key ? "（あなた）" : ""}</div>`).join("")}</div>
+    </div>
+    <div class="actions">
+      <a class="btn x" id="shareBtn" target="_blank" rel="noopener">𝕏 で結果をシェア</a>
+      <button class="btn ghost" id="retryBtn">もう一度診断する</button>
+    </div>`;
+  show("result");
+
+  requestAnimationFrame(() => setTimeout(() => {
+    document.querySelectorAll(".fill").forEach((el) => el.style.width = el.dataset.w + "%");
+  }, 50));
+
+  const pageUrl = location.href.split("#")[0];
+  const text = `私の相棒AIは「${t.emoji}${t.name}タイプ」でした！\n${t.catch}。おすすめは「${t.ai}」\n${ts ? `相棒AIで浮く時間は1年で約${ts.yearH}時間（映画${ts.movies}本分）らしい` : `あるある：${t.aru[0]}`}\n\nあなたを助けるAIは？ 11問の心理テストで診断👇\n#AI相棒診断`;
+  const isHttp = location.protocol.startsWith("http");
+  $("shareBtn").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) +
+    (isHttp ? "&url=" + encodeURIComponent(pageUrl) : "");
+
+  $("copyBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(t.prompt); $("copyBtn").textContent = "コピーしました"; }
+    catch { $("copyBtn").textContent = "コピーできませんでした"; }
+  };
+  $("retryBtn").onclick = () => { history.replaceState(null, "", location.pathname); show("start"); };
+}
+
+// 結果へのリンク（#タイプ名）で開かれたら、その結果を表示
+const fromHash = location.hash.slice(1);
+// ORDER にあるキーだけを受け付ける（#constructor などで画面が壊れないように）
+if (ORDER.includes(fromHash)) renderResult(fromHash, null);
+</script>
+</body>
+</html>
